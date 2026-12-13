@@ -10,7 +10,22 @@ Tidak ada data seed: database kosong berarti UI menampilkan empty state, bukan d
 | Bagian | Status | URL |
 | --- | --- | --- |
 | Frontend (Vercel) | ✅ Live | https://standalone-pi-pied.vercel.app |
-| Backend Discord (Railway) | ⏳ Belum | — |
+| Backend voice (Vercel Functions) | ✅ Live | https://standalone-pi-pied.vercel.app/api/health |
+
+**Backend berjalan sebagai Vercel Functions** (`api/`), bukan proses Express terpisah.
+Alasannya: Railway kini butuh paket berbayar (trial habis) dan Render meminta kartu
+kredit untuk verifikasi. Vercel Functions gratis tanpa kartu.
+
+Endpoint: `/api/health`, `/api/voice/join`, `/api/voice/leave`, `/api/voice/active`,
+`/api/voice/status/:discordUserId`, `/api/voice/sweep`.
+
+Karena serverless tidak menyimpan state di memori, waktu pemberian role dibaca dari
+**audit log Discord**. Konsekuensinya role bot **wajib** punya izin
+**View Audit Log** (Server Settings → Roles → role bot → aktifkan View Audit Log),
+kalau tidak `active`/`sweep` menjawab 403 dengan pesan yang jelas.
+
+`server/` (Express + gateway) tetap disimpan sebagai alternatif bila nanti ada host
+proses panjang (Railway/Fly/VPS).
 
 Yang sudah dipasang di project Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 (Production, Preview, Development). `VITE_VOICE_API_URL` sengaja belum diisi karena
