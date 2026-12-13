@@ -43,8 +43,14 @@ async function profileFromAuth(): Promise<StandaloneSessionUser | null> {
   const supabase = getSupabase();
   if (!supabase) return null;
 
-  const { data: sessionData } = await supabase.auth.getSession();
-  const authUser = sessionData.session?.user;
+  // getUser() memverifikasi ke server dan menyertakan `identities`, yang dipakai
+  // untuk membaca Discord ID hasil OAuth. getSession() hanya membaca cache lokal.
+  const { data: userData } = await supabase.auth.getUser();
+  let authUser = userData.user ?? null;
+  if (!authUser) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    authUser = sessionData.session?.user ?? null;
+  }
   if (!authUser) return null;
 
   // Discord ID bisa datang dari dua tempat:
