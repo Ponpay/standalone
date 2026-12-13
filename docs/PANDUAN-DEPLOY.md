@@ -24,6 +24,13 @@ Karena serverless tidak menyimpan state di memori, waktu pemberian role dibaca d
 **View Audit Log** (Server Settings → Roles → role bot → aktifkan View Audit Log),
 kalau tidak `active`/`sweep` menjawab 403 dengan pesan yang jelas.
 
+Role bot juga wajib punya **Manage Roles** dan posisinya **di atas** role sementara
+(`Standalone` di atas `Standalone Voice`), kalau tidak pemberian/pencabutan role gagal.
+
+Bukti terakhir di produksi: `/api/voice/sweep` menjawab
+`{"ok":true,"checked":1,"revoked":["1204980662529040386"]}` — role kedaluwarsa
+benar-benar dicabut lewat REST Discord.
+
 `server/` (Express + gateway) tetap disimpan sebagai alternatif bila nanti ada host
 proses panjang (Railway/Fly/VPS).
 
