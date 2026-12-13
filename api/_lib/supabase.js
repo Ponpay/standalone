@@ -52,11 +52,17 @@ export async function activeClassFor(token, windowMinutes) {
   const now = Date.now();
   const grace = 15 * 60 * 1000;
 
+  // Vercel Functions berjalan di UTC, sedangkan `date`/`time` kelas disimpan
+  // sebagai jam dinding lokal (WIB = UTC+7). Tanpa offset ini, jendela akses
+  // meleset 7 jam dan join selalu ditolak.
+  const offsetMs = Number(process.env.CLASS_TZ_OFFSET_MINUTES ?? 420) * 60 * 1000;
+
   for (const row of Array.isArray(rows) ? rows : []) {
     const cls = row?.classes;
     if (!cls?.date) continue;
     const time = (cls.time ?? '00:00').slice(0, 5);
-    const start = new Date(`${cls.date}T${time}:00`).getTime();
+    // Tafsirkan jam dinding sebagai UTC lalu geser ke epoch sebenarnya.
+    const start = Date.parse(`${cls.date}T${time}:00Z`) - offsetMs;
     if (Number.isNaN(start)) continue;
     if (now >= start - grace && now <= start + windowMinutes * 60 * 1000) {
       return { ok: true, cls };

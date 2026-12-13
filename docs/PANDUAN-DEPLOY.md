@@ -83,6 +83,7 @@ Browser -> Vercel (SPA React)  -> Supabase (Postgres + Auth, RLS)
 | `DISCORD_CHANNELS` | config | JSON satu baris: `{"General Study":"<id>",...}` |
 | `ACCESS_WINDOW_MINUTES` | config | `120` |
 | `ALLOWED_ORIGINS` | config | domain frontend, dipisah koma |
+| `CLASS_TZ_OFFSET_MINUTES` | config | `420` (WIB). Vercel Functions berjalan di UTC, sedangkan `date`/`time` kelas disimpan sebagai jam lokal — tanpa offset ini jendela akses meleset 7 jam |
 
 Tambah lewat CLI (nilai tidak masuk repo):
 
