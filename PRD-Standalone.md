@@ -3,10 +3,10 @@
 ## Product Requirements Document (PRD)
 
 **Ruang belajar bareng: study partner + kelas komunitas mingguan**\
-**Versi:** 4.0\
+**Versi:** 4.1\
 **Update terakhir:** 2026-12-12\
 **Status:** Living document\
-**Deployment:** SPA di Vercel (Hobby) + Supabase (auth, kelas, partner, sesi, pesan, kursus) + backend Discord (Railway, siap deploy)
+**Deployment:** SPA + Vercel Functions (satu project Vercel, Hobby) + Supabase (auth, kelas, partner, sesi, pesan, kursus)
 
 > **Aturan dokumen hidup:** Setiap kali kita mengubah arah, tujuan, ruang lingkup,
 > aturan bisnis, atau alur utama produk, PRD ini WAJIB langsung diperbarui pada
@@ -15,6 +15,25 @@
 ---
 
 ## 0. Changelog Arah Produk
+
+- **4.1 — 2026-12-12**
+  - **Backend voice pindah ke Vercel Functions.** Railway kini menuntut paket berbayar
+    (trial habis) dan Render meminta kartu kredit bahkan untuk tier gratis. Karena itu
+    backend dijalankan sebagai fungsi serverless di `api/` pada project Vercel yang sama:
+    `/api/health`, `/api/voice/join`, `/api/voice/leave`, `/api/voice/active`,
+    `/api/voice/status/:id`, `/api/voice/sweep`.
+  - **Tanpa gateway.** Semua operasi memakai Discord **REST** dengan bot token
+    (`PUT/DELETE /guilds/{guild}/members/{user}/roles/{role}`), sehingga tidak butuh
+    proses websocket yang hidup terus.
+  - **State akses dari audit log.** Serverless tidak menyimpan memori, jadi waktu
+    pemberian role dibaca dari audit log Discord (action_type 25). Konsekuensi: role bot
+    **wajib** punya izin **View Audit Log**; tanpa itu `active`/`sweep` menjawab 403
+    dengan pesan yang menjelaskan penyebabnya.
+  - **Sweeper diganti dua jalur.** Endpoint `/api/voice/sweep` dipanggil setiap dashboard
+    dibuka (pengganti `setInterval`), dan bisa juga dipicu cron.
+  - **Rewrite SPA tidak menelan API.** `vercel.json` memakai `/((?!api/).*)`.
+  - `server/` (Express + gateway) **tetap disimpan** sebagai alternatif bila nanti ada
+    host proses panjang (Railway/Fly/VPS).
 
 - **4.0 — 2026-12-12**
   - **Semua data seed dihapus dari web.** `src/data/study-seed.ts` tidak ada lagi:
@@ -349,8 +368,8 @@ Host belum berupa role formal terpisah; status host melekat pada `hostId`/`hostN
 | State | React state + Supabase (sumber tunggal data) + cache sesi di localStorage | Tidak ada data seed/demo; DB kosong = empty state |
 | Auth | Supabase Auth (email + password) | Verifikasi password di server |
 | Database | Supabase Postgres (Singapore) + RLS | `profiles`, `study_partners`, `classes`, `class_members`, `class_reviews`, `study_sessions`, `messages`, `courses` |
-| Bot Discord | Express + discord.js di `server/` | Voice gate lewat role sementara (belum aktif) |
-| Deploy | Vercel (SPA) + Supabase + Railway untuk bot | Hosting web, data, dan bot |
+| Bot Discord | Vercel Functions (`api/`) + Discord REST; `server/` disimpan sebagai alternatif proses panjang | Voice gate lewat role sementara |
+| Deploy | Satu project Vercel (SPA + Functions) + Supabase | Web, data, dan bot dalam satu platform |
 
 **Catatan:** properti utama ada di server. Yang masih lokal di web: sesi
 belajar (Schedule) dan cache profil. Mobile memakai service Supabase yang sama
@@ -364,6 +383,14 @@ tidak boleh dipakai di frontend.
 `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, dan opsional
 `EXPO_PUBLIC_VOICE_API_URL`. Tanpa env tersebut mobile berjalan dalam mode demo
 lokal; fitur Discord tetap bisa dibuka manual lewat undangan.
+
+**Backend voice (serverless):** folder `api/` berisi Vercel Functions.
+`api/_lib/env.js` membaca konfigurasi dari environment (`DISCORD_TOKEN`,
+`DISCORD_GUILD_ID`, `DISCORD_TEMP_ROLE_ID`, `DISCORD_CHANNELS`,
+`ACCESS_WINDOW_MINUTES`, `ALLOWED_ORIGINS`), `api/_lib/discord.js` membungkus REST
+Discord, dan `api/_lib/http.js` menangani CORS + body. Untuk uji lokal jalankan
+`node scripts/dev-api.mjs` (port `DEV_API_PORT`, default 8788) — harness ini memasang
+handler yang sama seperti di Vercel.
 
 **Skema database:** `supabase/setup-produksi.sql` (tabel + RLS + GRANT + trigger
 profil + view partner, **tanpa data demo**) adalah jalur deploy utama;
