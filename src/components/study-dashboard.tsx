@@ -3349,6 +3349,26 @@ function ScheduleModal({
 /*                                   Shell                                    */
 /* -------------------------------------------------------------------------- */
 
+// Membaca pesan error yang dikirim Supabase lewat hash/query setelah OAuth.
+function readAuthCallbackError(): string | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+  const fromHash = new URLSearchParams(hash);
+  const fromQuery = new URLSearchParams(window.location.search);
+  const description =
+    fromHash.get('error_description') ??
+    fromQuery.get('error_description') ??
+    fromHash.get('error') ??
+    fromQuery.get('error');
+  if (!description) return null;
+
+  const decoded = decodeURIComponent(description.replace(/\+/g, ' '));
+  if (decoded.includes('access_denied')) return 'Penautan Discord dibatalkan di Discord.';
+  if (decoded.includes('identity_already_exists')) return 'Akun Discord itu sudah tertaut ke profil lain.';
+  return `Gagal menautkan Discord: ${decoded}`;
+
+}
+
 export function StudyDashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<StandaloneSessionUser | null>(null);
@@ -3381,12 +3401,15 @@ export function StudyDashboard() {
     let active = true;
 
     const boot = async () => {
+      // Selalu sinkronkan dari Supabase bila tersedia: cache localStorage tidak
+      // memuat perubahan terbaru (mis. identitas Discord hasil OAuth).
       let session = getSessionUser();
-      if (!session && isSupabaseConfigured()) {
+      if (isSupabaseConfigured()) {
         try {
-          session = await restoreSession();
+          const remote = await restoreSession();
+          if (remote) session = remote;
         } catch {
-          session = null;
+          // biarkan cache dipakai bila jaringan gagal
         }
       }
       if (!active) return;
@@ -3397,6 +3420,12 @@ export function StudyDashboard() {
 
       setUser(session);
       if (!active) return;
+
+      // Supabase menaruh hasil OAuth di URL. Tanpa ini, kegagalan (mis.
+      // access_denied) tampak seperti "tidak terjadi apa-apa".
+      const callbackError = readAuthCallbackError();
+      if (callbackError) showToast(callbackError);
+
       setAuthChecked(true);
 
       void loadClassesFromServer();
