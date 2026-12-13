@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Naskah Video Demo — Standalone</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  :root{
+    --ink:#111114; --muted:#6b7280; --line:#e4e4e7; --soft:#f7f7f8;
+    --blue:#2563eb; --green:#15803d; --amber:#a16207; --discord:#5865F2;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    font-family:"Segoe UI", Inter, system-ui, -apple-system, Arial, sans-serif;
+    color:var(--ink); font-size:10.5pt; line-height:1.68; margin:0;
+  }
+  .cover{ page-break-after:always; padding-top:34mm; }
+  .cover .kicker{ font-size:9pt; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-bottom:10mm; }
+  .cover h1{ font-size:44pt; line-height:1.05; margin:0 0 4mm 0; letter-spacing:-1.2pt; }
+  .cover .sub{ font-size:13pt; color:#3f3f46; margin:0 0 16mm 0; line-height:1.5; }
+  .cover .rule{ height:3px; width:56mm; background:var(--ink); margin:0 0 14mm 0; }
+  .cover .meta{ display:grid; grid-template-columns:36mm 1fr; gap:3mm 6mm; font-size:10pt; border-top:1px solid var(--line); padding-top:8mm; }
+  .cover .meta dt{ color:var(--muted); }
+  .cover .meta dd{ margin:0; font-weight:600; }
+  .cover .note{ margin-top:16mm; background:var(--soft); border-left:3px solid var(--ink); padding:6mm 7mm; font-size:10pt; color:#27272a; }
+  h2{ font-size:17pt; margin:0 0 2mm 0; letter-spacing:-.3pt; page-break-after:avoid; }
+  h2 .num{ display:inline-block; min-width:11mm; color:var(--muted); font-weight:700; }
+  .sec-head{ border-bottom:2px solid var(--ink); padding-bottom:4mm; margin-bottom:7mm; }
+  .sec-head p{ margin:1mm 0 0 0; color:var(--muted); font-size:10pt; }
+  h3{ font-size:12pt; margin:8mm 0 3mm 0; page-break-after:avoid; }
+  section{ page-break-after:always; }
+  section:last-of-type{ page-break-after:auto; }
+  p{ margin:0 0 3.5mm 0; }
+  .lead{ font-size:11pt; color:#3f3f46; }
+  ul,ol{ margin:0 0 4mm 0; padding-left:6mm; }
+  li{ margin-bottom:2.2mm; }
+  code,.mono{ font-family:"Cascadia Mono", Consolas, "Courier New", monospace; font-size:9.2pt; }
+  table{ width:100%; border-collapse:collapse; margin:0 0 5mm 0; font-size:9.6pt; page-break-inside:auto; }
+  th{ text-align:left; font-size:8.6pt; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); border-bottom:1.5px solid var(--ink); padding:2.5mm 3mm; }
+  td{ padding:2.8mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td{ background:#fbfbfc; }
+  td.c{ text-align:center; }
+  pre{ background:#111114; color:#f4f4f5; padding:5mm 6mm; border-radius:2mm; font-family:"Cascadia Mono", Consolas, monospace; font-size:8.8pt; line-height:1.6; white-space:pre-wrap; margin:0 0 4mm 0; }
+  .scene{ border:1px solid var(--line); border-radius:2.5mm; margin-bottom:7mm; page-break-inside:avoid; overflow:hidden; }
+  .scene .bar{ background:var(--ink); color:#fff; padding:3mm 5mm; display:flex; justify-content:space-between; align-items:center; }
+  .scene .bar .tc{ font-family:"Cascadia Mono", monospace; font-size:9.5pt; letter-spacing:.04em; }
+  .scene .bar .ttl{ font-weight:700; font-size:10.5pt; }
+  .scene .body{ padding:5mm 5mm 4mm 5mm; }
+  .row{ display:grid; grid-template-columns:26mm 1fr; gap:2mm 4mm; margin-bottom:3mm; }
+  .row .k{ font-size:8.4pt; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:700; padding-top:.6mm; }
+  .row .v{ font-size:10pt; }
+  .row .v ol,.row .v ul{ margin:0; padding-left:5mm; }
+  .row .v li{ margin-bottom:1.4mm; }
+  .narasi{ background:#f4f7ff; border-left:3px solid var(--discord); padding:4mm 5mm; margin-top:4mm; border-radius:0 2mm 2mm 0; font-size:10.6pt; line-height:1.7; color:#1e293b; }
+  .narasi .lbl{ display:block; font-size:8.2pt; letter-spacing:.14em; text-transform:uppercase; color:var(--discord); font-weight:700; margin-bottom:2mm; }
+  .tip{ background:#fffbeb; border-left:3px solid var(--amber); padding:3.5mm 5mm; font-size:9.6pt; color:#78350f; margin-top:3mm; }
+  .ok{ background:#f0fdf4; border-left:3px solid var(--green); padding:3.5mm 5mm; font-size:9.6pt; color:#14532d; margin-top:3mm; }
+  .check{ list-style:none; padding-left:0; }
+  .check li{ border:1px solid var(--line); border-radius:1.5mm; padding:3mm 4mm; margin-bottom:2.5mm; font-size:10pt; background:#fff; }
+  .check li::before{ content:"☐"; font-size:13pt; margin-right:3mm; color:var(--muted); vertical-align:-1px; }
+  .sidebar-map{ font-family:"Cascadia Mono", Consolas, monospace; font-size:9.4pt; line-height:1.9; background:var(--soft); border:1px solid var(--line); border-radius:2mm; padding:5mm 6mm; margin-bottom:5mm; }
+  .footer-note{ margin-top:10mm; border-top:1px solid var(--line); padding-top:4mm; font-size:8.8pt; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Naskah Video Demo · UAS Konsep Pemrograman Web</div>
+  <h1>Standalone</h1>
+  <p class="sub">Demo oleh <strong>akun baru</strong> — dari daftar sampai<br>masuk voice Discord, tanpa bantuan admin.</p>
+  <div class="rule"></div>
+  <dl class="meta">
+    <dt>Durasi</dt><dd>5 menit (300 detik)</dd>
+    <dt>Aplikasi</dt><dd>standalone-pi-pied.vercel.app</dd>
+    <dt>Pemeran</dt><dd>Teman (belum punya akun)</dd>
+    <dt>Pendamping</dt><dd>Naufal (hanya menyiapkan, tidak menjalankan apa pun)</dd>
+    <dt>Kebutuhan admin</dt><dd>Tidak ada SQL, tidak ada akses database</dd>
+  </dl>
+  <div class="note">
+    <strong>Perubahan penting dari versi sebelumnya.</strong> Demo ini dijalankan oleh orang yang
+    <em>belum punya akun</em> dan <strong>tanpa perintah SQL apa pun</strong>. Kelas untuk menguji voice
+    dibuat sendiri oleh temanmu saat demo — karena pembuat kelas otomatis menjadi anggotanya.
+    Aturan “minimal 24 jam” hanya berlaku saat <em>bergabung ke kelas orang lain</em>, bukan saat membuat kelas sendiri.
+  </div>
+</div>
+
+<section>
+  <div class="sec-head">
+    <h2><span class="num">01</span>Persiapan Sebelum Merekam</h2>
+    <p>Semua bisa dilakukan 10 menit sebelum rekam. Tidak ada akses database.</p>
+  </div>
+
+  <table>
+    <tr><th style="width:10mm">#</th><th style="width:58mm">Langkah</th><th>Keterangan</th></tr>
+    <tr><td class="c">1</td><td><strong>Pastikan situs hidup</strong></td>
+      <td>Buka <span class="mono">standalone-pi-pied.vercel.app</span>. Kalau perlu cek backend: buka <span class="mono">/api/health</span> → harus muncul <span class="mono">"ok": true</span>. Ini satu-satunya hal yang dicek pemilik backend.</td></tr>
+    <tr><td class="c">2</td><td><strong>Siapkan akun Discord temanmu</strong></td>
+      <td>Dia harus sudah login Discord di browser dan <strong>belum</strong> menjadi anggota server — biar proses gabungnya terlihat saat demo.</td></tr>
+    <tr><td class="c">3</td><td><strong>Link undangan server</strong></td>
+      <td>Tidak perlu disiapkan terpisah: link ada di dalam aplikasi (Settings → Akun Discord → <em>Gabung server</em>).</td></tr>
+    <tr><td class="c">4</td><td><strong>Browser siap rekam</strong></td>
+      <td>Full screen <span class="mono">F11</span>, zoom <span class="mono">Ctrl+0</span>, sembunyikan bookmark bar <span class="mono">Ctrl+Shift+B</span>.</td></tr>
+    <tr><td class="c">5</td><td><strong>Siapkan 4 tab</strong></td>
+      <td>Urutan: Standalone · GitHub · Vercel · Supabase. Discord di tab kelima, sudah login.</td></tr>
+  </table>
+
+  <div class="ok">
+    <strong>Yang TIDAK perlu dilakukan lagi:</strong> tidak ada <span class="mono">insert into classes</span>,
+    tidak ada <span class="mono">insert into class_members</span>, tidak perlu membuka Supabase SQL Editor
+    sama sekali. Semua dibuat lewat antarmuka aplikasi oleh temanmu sendiri.
+  </div>
+
+  <h3>Kenapa bisa tanpa SQL?</h3>
+  <table>
+    <tr><th style="width:56mm">Perilaku di kode</th><th>Konsekuensi untuk demo</th></tr>
+    <tr><td><strong>Pembuat kelas otomatis jadi anggota</strong></td>
+      <td>Begitu temanmu menekan <em>Buka kelas</em>, dia langsung terdaftar sebagai peserta — tidak perlu join manual, tidak kena aturan 24 jam.</td></tr>
+    <tr><td><strong>Tidak ada validasi tanggal saat membuat kelas</strong></td>
+      <td>Dia boleh membuat kelas yang mulai <strong>3 menit lagi</strong>. Setelah jam itu lewat, tombol <em>Join voice</em> muncul sendiri.</td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>Aturan 24 jam tetap berlaku</strong> — tapi hanya untuk <em>bergabung ke kelas milik orang lain</em>.
+    Jadi jangan minta temanmu join kelas buatan akun lain saat demo; buat kelas sendiri.
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2><span class="num">02</span>Peta Layar — Hafalkan Posisinya</h2>
+    <p>Supaya tidak salah klik saat merekam.</p>
+  </div>
+
+  <h3>Sidebar kiri (ikon dari atas ke bawah)</h3>
+  <div class="sidebar-map">
+[ logo S ]<br>
+─────────────────────<br>
+&nbsp;1. Home &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ ikon rumah<br>
+&nbsp;2. Courses &nbsp;&nbsp;&nbsp;&nbsp;→ ikon topi wisuda<br>
+&nbsp;3. Partners &nbsp;&nbsp;&nbsp;→ ikon dua orang<br>
+&nbsp;4. Messages &nbsp;&nbsp;&nbsp;→ ikon amplop<br>
+&nbsp;5. Schedule &nbsp;&nbsp;&nbsp;→ ikon kalender<br>
+&nbsp;6. Settings &nbsp;&nbsp;&nbsp;→ ikon gear<br>
+─────────────────────<br>
+&nbsp;&nbsp;&nbsp;Logout &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ panah keluar (paling bawah)
+  </div>
+
+  <h3>Dashboard (/app) — dua kolom</h3>
+  <table>
+    <tr><th style="width:32mm">Posisi</th><th>Isi dari atas ke bawah</th></tr>
+    <tr><td><strong>Kolom kiri</strong></td><td>Sapaan “Hello &lt;nama&gt;!” → banner <strong>AI CO-PILOT</strong> → kartu <strong>CONTINUE LEARNING</strong> → daftar <strong>Courses</strong>.</td></tr>
+    <tr><td><strong>Kolom kanan</strong></td><td><strong>CLOCK</strong> → <strong>WEATHER</strong> → <strong>Learning Hours</strong> → kartu <strong>COMMUNITY</strong> dengan tombol <strong>+ Buka kelas</strong>.</td></tr>
+  </table>
+
+  <h3>Isi modal “Buka kelas” (urutan dari atas)</h3>
+  <div class="sidebar-map">
+Topic &nbsp;&nbsp;&nbsp;&nbsp;→ isi nama kelas (teks bebas)<br>
+Mode &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ dropdown: Online / Offline<br>
+Date &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ tanggal (pilih hari ini)<br>
+Time &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ jam mulai (isi 3 menit dari sekarang)<br>
+Location → dropdown channel, muncul bila Mode = Online<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(#Lounge / #Study Room 1 / #Study Room 2)<br>
+Seats &nbsp;&nbsp;&nbsp;&nbsp;→ kuota peserta (2–50)<br>
+Note &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ catatan (opsional)
+  </div>
+
+  <h3>Tombol penting dan letaknya</h3>
+  <table>
+    <tr><th style="width:52mm">Tombol</th><th>Letak</th></tr>
+    <tr><td><strong>LOGIN</strong></td><td>Halaman depan, pojok kanan atas.</td></tr>
+    <tr><td><strong>DAFTAR &amp; LANJUT</strong></td><td>Halaman login, tab DAFTAR, tombol paling bawah form.</td></tr>
+    <tr><td><strong>Gabung server …</strong></td><td>Settings → bagian Akun Discord, tepat di atas tombol Hubungkan.</td></tr>
+    <tr><td><strong>Save changes</strong></td><td>Settings, paling bawah kartu profil.</td></tr>
+    <tr><td><strong>+ Buka kelas</strong></td><td>Dashboard, kartu COMMUNITY (kolom kanan bawah).</td></tr>
+    <tr><td><strong>Join voice</strong></td><td>Courses → kartu kelas yang sudah mulai (tombol biru).</td></tr>
+  </table>
+
+  <div class="ok"><strong>Aturan emas:</strong> semua navigasi ada di <strong>sidebar kiri</strong>. Kalau bingung, kembali ke sidebar.</div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2><span class="num">03</span>Timeline Ringkas</h2>
+    <p>Cetak halaman ini dan letakkan di samping layar.</p>
+  </div>
+
+  <table>
+    <tr><th style="width:26mm">Waktu</th><th style="width:40mm">Layar</th><th>Aksi utama</th></tr>
+    <tr><td class="mono">0:00–0:18</td><td>Landing page</td><td>Scroll pelan, tunjukkan 5 pilar.</td></tr>
+    <tr><td class="mono">0:18–0:55</td><td>Login</td><td><strong>DAFTAR</strong> → isi form → <strong>COWOK</strong> → <strong>DAFTAR &amp; LANJUT</strong>.</td></tr>
+    <tr><td class="mono">0:55–1:25</td><td>Dashboard</td><td>Tunjuk widget kanan + daftar Courses, klik tab <strong>The Newest</strong>.</td></tr>
+    <tr><td class="mono">1:25–2:05</td><td>Settings</td><td>Isi topik &amp; gaya belajar → <strong>Gabung server</strong> → <strong>tautkan Discord</strong> → Save.</td></tr>
+    <tr><td class="mono">2:05–2:30</td><td>Partners</td><td>Tunjuk AI Matchmaking + daftar partner.</td></tr>
+    <tr><td class="mono">2:30–3:00</td><td>Dashboard</td><td><strong>+ Buka kelas</strong> → Topic, Date hari ini, Time <strong>+3 menit</strong>, channel → simpan.</td></tr>
+    <tr><td class="mono">3:00–3:20</td><td>Courses</td><td>Kelas muncul dengan tulisan “Starts …” (belum mulai).</td></tr>
+    <tr><td class="mono">3:20–4:20</td><td>GitHub → Vercel → Supabase</td><td>Segmen teknis — sekaligus mengisi waktu sampai kelas mulai.</td></tr>
+    <tr><td class="mono">4:20–4:50</td><td>Courses</td><td>Tombol <strong>Join voice</strong> muncul → klik → cek role di Discord.</td></tr>
+    <tr><td class="mono">4:50–5:00</td><td>Home</td><td>Penutup.</td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>Kenapa segmen GitHub di tengah?</strong> Selain untuk nilai teknis, segmen itu memakan
+    ±60 detik — tepat waktu yang dibutuhkan sampai jam kelas tiba dan tombol <em>Join voice</em> muncul.
+    Jadi tidak ada jeda canggung.
+  </div>
+
+  <h3>Durasi narasi per adegan</h3>
+  <p class="lead">Tempo bicara santai <strong>140 kata/menit</strong>. Kolom <em>Sisa</em> untuk klik, transisi, dan jeda.</p>
+  <table>
+    <tr><th style="width:50mm">Adegan</th><th style="width:15mm">Kata</th><th style="width:26mm">Durasi</th><th style="width:22mm">Slot</th><th>Sisa</th></tr>
+    <tr><td>1 · Pembuka</td><td class="mono">44</td><td class="mono">19 s</td><td class="mono">18 s</td><td class="mono">−1 s</td></tr>
+    <tr><td>2 · Registrasi</td><td class="mono">80</td><td class="mono">34 s</td><td class="mono">37 s</td><td class="mono">+3 s</td></tr>
+    <tr><td>3 · Dashboard</td><td class="mono">66</td><td class="mono">28 s</td><td class="mono">30 s</td><td class="mono">+2 s</td></tr>
+    <tr><td>4 · Profil &amp; Discord</td><td class="mono">94</td><td class="mono">40 s</td><td class="mono">40 s</td><td class="mono">0 s</td></tr>
+    <tr><td>5 · Partners</td><td class="mono">58</td><td class="mono">25 s</td><td class="mono">25 s</td><td class="mono">0 s</td></tr>
+    <tr><td>6 · Buka Kelas</td><td class="mono">72</td><td class="mono">31 s</td><td class="mono">30 s</td><td class="mono">−1 s</td></tr>
+    <tr><td>7 · Courses</td><td class="mono">44</td><td class="mono">19 s</td><td class="mono">20 s</td><td class="mono">+1 s</td></tr>
+    <tr><td>8 · GitHub / Vercel / Supabase</td><td class="mono">132</td><td class="mono">57 s</td><td class="mono">60 s</td><td class="mono">+3 s</td></tr>
+    <tr><td>9 · Join Voice</td><td class="mono">66</td><td class="mono">28 s</td><td class="mono">30 s</td><td class="mono">+2 s</td></tr>
+    <tr><td>10 · Penutup</td><td class="mono">28</td><td class="mono">12 s</td><td class="mono">10 s</td><td class="mono">−2 s</td></tr>
+    <tr><td><strong>Total</strong></td><td class="mono"><strong>684</strong></td><td class="mono"><strong>293 s</strong></td><td class="mono"><strong>300 s</strong></td><td class="mono"><strong>+7 s</strong></td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2><span class="num">04</span>Naskah Lengkap per Adegan</h2>
+    <p>Kotak biru = narasi siap dibaca. Bagian lain = instruksi, jangan dibacakan.</p>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">1 · Pembuka — Landing Page</span><span class="tc">0:00 – 0:18</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Halaman depan: judul <strong>standalone</strong>, label <em>THE STANDALONE WAY</em>, lima kartu bernomor 01–05.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v">Tidak ada. Scroll pelan sampai kelima kartu terlihat.</div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Halo, saya akan mencoba <strong>Standalone</strong> dari nol — belum punya akun sama sekali. Ini platform belajar bareng untuk mata kuliah Konsep Pemrograman Web. Lima pilarnya: Learn, Match, Schedule, Connect, dan Grow.”
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">2 · Registrasi Akun Baru</span><span class="tc">0:18 – 0:55</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Halaman “Masuk ke Standalone”, dua tab: <strong>LOGIN</strong> dan <strong>DAFTAR</strong>.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v"><ol>
+        <li>Tombol <strong>LOGIN</strong> di pojok kanan atas halaman depan.</li>
+        <li>Tab <strong>DAFTAR</strong>.</li>
+        <li>Isi: Nama · @username · Email · Password.</li>
+        <li>Pil <strong>COWOK</strong> (tengah form, sebelah tulisan “Cewek”).</li>
+        <li>Tombol hitam <strong>DAFTAR &amp; LANJUT</strong>.</li>
+      </ol></div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Registrasi pakai email dan langsung aktif tanpa konfirmasi manual. Saya isi nama, username, email, dan password, lalu pilih karakter avatar — avatar ini nanti muncul di profil, daftar partner, dan kartu anggota kelas. Setelah menekan Daftar, profil otomatis dibuat oleh database trigger di Supabase, jadi akun baru langsung siap dipakai tanpa setup apa pun.”
+      </div>
+      <div class="ok"><strong>Poin untuk penonton:</strong> seluruh demo berjalan dengan akun yang baru dibuat detik ini — tidak ada akun khusus, tidak ada data yang disiapkan admin.</div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">3 · Tur Dashboard</span><span class="tc">0:55 – 1:25</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Halaman <span class="mono">/app</span>, sapaan “Hello …”. Kolom kanan: CLOCK, WEATHER, Learning Hours, COMMUNITY.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v">Gerakkan mouse menyusuri kolom kanan, lalu klik tab <strong>The Newest</strong> di bawah tulisan Courses.</div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Ini dashboard untuk akun yang baru dibuat. Di kanan ada jam, cuaca Jakarta, grafik Learning Hours, dan kartu Community. Grafiknya masih nol karena akun ini baru — nanti terisi otomatis dari sesi belajar yang tersimpan di database. Di kiri ada daftar Courses yang diambil langsung dari tabel courses, lengkap dengan durasi dan rating, dan bisa difilter.”
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">4 · Profil &amp; Menautkan Discord</span><span class="tc">1:25 – 2:05</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Settings. Urutan: Display name → Username → Bio → <strong>Topik belajar</strong> → Lokasi → Waktu tersedia → Karakter avatar → <strong>Gaya belajar</strong> → <strong>Akun Discord</strong>.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v"><ol>
+        <li>Ikon <strong>Settings</strong> (sidebar, ikon ke-6).</li>
+        <li>Kotak <strong>Topik belajar</strong> → ketik <span class="mono">Figma, UI Design</span>.</li>
+        <li>Klik chip <strong>Terstruktur</strong> dan <strong>Malam</strong>.</li>
+        <li>Scroll ke <strong>Akun Discord</strong> → klik <strong>Gabung server STANDALONE</strong> → di tab baru klik <em>Accept Invite</em>.</li>
+        <li>Kembali ke aplikasi → klik <strong>Hubungkan lewat Discord</strong> → <strong>Authorize</strong>.</li>
+        <li>Tombol <strong>Save changes</strong>.</li>
+      </ol></div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Profil ini yang dilihat calon partner. Topik belajar dan gaya belajar dipakai AI untuk mencocokkan partner dan mengingatkan jadwal. Lalu bagian terpenting: Discord. Saya gabung server dulu lewat tautan di atas — ini wajib, karena akses voice diberikan ke anggota server. Setelah itu saya tautkan akun Discord, cukup satu klik lewat OAuth. Kalau OAuth bermasalah, ada cara kedua: tempel Discord User ID manual.”
+      </div>
+      <div class="tip"><strong>Jangan klik “Lepas”.</strong> Itu memutus tautan dan Join voice akan gagal. Kalau OAuth gagal karena akun Discord sudah pernah tertaut, pakai kolom ID manual.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="scene">
+    <div class="bar"><span class="ttl">5 · Study Partners</span><span class="tc">2:05 – 2:30</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Judul <strong>Study partners</strong>, label <strong>MATCH MAKING</strong>, kartu <strong>AI MATCHMAKING</strong>, daftar partner.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v">Ikon <strong>Partners</strong> (sidebar, ikon ke-3), scroll ke daftar partner.</div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Di sini pencocokan partner. Sistem mencocokkan berdasarkan irisan topik dan waktu yang sama, jadi yang muncul adalah orang yang benar-benar belajar hal serupa. Karena gaya belajar saya baru saja diatur, kartu AI Matchmaking langsung aktif. Dari sini saya bisa membuat sesi belajar atau mengirim pesan.”
+      </div>
+      <div class="tip">Kalau daftar partner kosong (data seed sudah dihapus), itu normal — jelaskan: “daftar partner terisi dari pengguna nyata, bukan data contoh.”</div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">6 · Membuat Kelas Sendiri</span><span class="tc">2:30 – 3:00</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Modal <strong>“Buka kelas”</strong>: Topic, Mode, Date, Time, Location (channel), Seats, Note.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v"><ol>
+        <li>Ikon <strong>Home</strong> → tombol <strong>+ Buka kelas</strong> (kartu COMMUNITY, kanan bawah).</li>
+        <li><strong>Topic</strong>: <span class="mono">Figma Bareng</span></li>
+        <li><strong>Mode</strong>: Online</li>
+        <li><strong>Date</strong>: hari ini</li>
+        <li><strong>Time</strong>: <strong>3 menit dari sekarang</strong> (lihat jam di kartu CLOCK)</li>
+        <li><strong>Location</strong>: <span class="mono">#Lounge</span></li>
+        <li><strong>Seats</strong>: <span class="mono">8</span> → simpan.</li>
+      </ol></div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Sekarang saya buka kelas sendiri. Isi topik, mode Online, tanggal hari ini, jam mulai tiga menit lagi, dan channel voice-nya. Tiga pilihan channel ini — Lounge, Study Room 1, Study Room 2 — persis sama dengan channel di server Discord. Setelah disimpan, saya otomatis jadi anggota kelas ini, jadi tidak perlu mendaftar ulang.”
+      </div>
+      <div class="ok"><strong>Kunci demo:</strong> karena pembuat kelas otomatis jadi anggota, aturan 24 jam tidak menghalangi. Inilah sebabnya demo tidak butuh SQL sama sekali.</div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">7 · Melihat Kelas di Courses</span><span class="tc">3:00 – 3:20</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Halaman <strong>Courses</strong> → bagian <strong>Upcoming</strong> → kartu <strong>Figma Bareng</strong> dengan tulisan <em>“Starts …”</em>.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v">Ikon <strong>Courses</strong> (sidebar, ikon ke-2). Tunjuk kartu kelas, jangan klik apa pun.</div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Kelas saya sudah muncul di Upcoming. Statusnya masih menunggu jam mulai, jadi tombolnya belum aktif. Sambil menunggu tiga menit ini, saya tunjukkan dulu sisi teknis aplikasinya.”
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">8 · Segmen Teknis — GitHub, Vercel, Supabase</span><span class="tc">3:20 – 4:20</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Tab GitHub → Vercel → Supabase.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v"><ol>
+        <li><strong>GitHub</strong>: <span class="mono">github.com/muharriel06/standalone</span> — tunjuk branch <strong>main</strong>.</li>
+        <li>Tombol <strong>5 Branches</strong> → tunjuk <span class="mono">naufal/frontend-v2</span> dan <span class="mono">frontend-v2</span>.</li>
+        <li><strong>Code</strong> → folder <span class="mono">api/</span> → <span class="mono">voice/</span> → <span class="mono">join.js</span> → scroll ke bagian verifikasi.</li>
+        <li><strong>Vercel</strong> → project <strong>standalone</strong> → tab <strong>Deployments</strong>.</li>
+        <li><strong>Supabase</strong> → <strong>Table Editor</strong> → tabel <span class="mono">courses</span>.</li>
+      </ol></div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Semua kode ada di GitHub, branch main berisi versi final. Kami kerja di branch masing-masing — naufal/frontend-v2 punya saya, frontend-v2 punya rekan saya — jadi tidak saling menimpa. Ini backend-nya: serverless function di folder api. Sebelum memberi akses voice, kode ini memverifikasi empat hal: user login, Discord tertaut, ID cocok, dan punya kelas yang sedang berjalan. Setiap push ke GitHub, Vercel otomatis build dan deploy. Datanya di Supabase: courses untuk katalog, classes untuk kelas, class_members untuk peserta. Row Level Security aktif, jadi setiap user hanya bisa mengubah datanya sendiri.”
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">9 · Join Voice Discord</span><span class="tc">4:20 – 4:50</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Kembali ke <strong>Courses</strong>. Kartu <strong>Figma Bareng</strong> kini punya tombol biru <strong>Join voice</strong>.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v"><ol>
+        <li>Klik tombol <strong>Join voice</strong>.</li>
+        <li>Tunggu toast: <em>“Akses #Lounge dibuka sampai HH:MM”</em>.</li>
+        <li>Pindah ke tab <strong>Discord</strong> → klik profil sendiri → tunjukkan role <strong>Standalone Voice</strong>.</li>
+      </ol></div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Jam kelasnya sudah tiba, dan tombol Join voice muncul otomatis. Saya klik — backend memverifikasi tadi, lalu bot memberi role. Role Standalone Voice langsung masuk ke akun Discord saya, dan aksesnya berlaku seratus dua puluh menit sebelum dicabut otomatis. Jadi akses voice terkontrol, bukan link yang bisa disebar bebas.”
+      </div>
+      <div class="ok"><strong>Bukti yang harus terlihat:</strong> role <span class="mono">Standalone Voice</span> muncul di Discord tepat setelah klik Join voice.</div>
+      <div class="tip"><strong>Jangan menjanjikan tombol “Leave”.</strong> Belum ada tombol untuk mencabut role manual — pencabutan otomatis lewat kedaluwarsa 120 menit atau proses sweep.</div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="bar"><span class="ttl">10 · Penutup</span><span class="tc">4:50 – 5:00</span></div>
+    <div class="body">
+      <div class="row"><div class="k">Di layar</div><div class="v">Kembali ke dashboard.</div></div>
+      <div class="row"><div class="k">Klik</div><div class="v">Ikon <strong>Home</strong> (sidebar, ikon ke-1). Berhenti.</div></div>
+      <div class="narasi"><span class="lbl">Narasi</span>
+        “Jadi dari akun kosong: daftar, lengkapi profil, temukan partner, buat kelas, dan masuk voice Discord — semuanya tanpa bantuan admin. Terima kasih.”
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2><span class="num">05</span>Yang Tidak Boleh Dilakukan &amp; Checklist</h2>
+    <p>Baca sekali lagi tepat sebelum menekan record.</p>
+  </div>
+
+  <h3>Jangan dilakukan saat merekam</h3>
+  <table>
+    <tr><th style="width:66mm">Jangan</th><th>Kenapa</th></tr>
+    <tr><td>Join kelas milik akun lain</td><td>Muncul “Enrollment closed” karena aturan 24 jam — terlihat seperti bug. Buat kelas sendiri.</td></tr>
+    <tr><td>Klik <strong>Lepas</strong> di Akun Discord</td><td>Tautan putus, Join voice gagal.</td></tr>
+    <tr><td>Melewati langkah <strong>Gabung server</strong></td><td>Tanpa jadi anggota server, backend menolak: “User belum bergabung ke server Discord”.</td></tr>
+    <tr><td>Mengisi jam kelas terlalu jauh</td><td>Tombol Join voice baru muncul saat jam mulai tiba — demo jadi menunggu lama.</td></tr>
+    <tr><td>Membuka tab lain / notifikasi</td><td>Mengganggu dan mengurangi nilai profesional.</td></tr>
+    <tr><td>Zoom in/out di tengah rekaman</td><td>Gambar blur dan tidak rapi.</td></tr>
+  </table>
+
+  <h3>Checklist 1 menit sebelum record</h3>
+  <ul class="check">
+    <li>Teman yang demo <strong>belum punya akun</strong> di Standalone.</li>
+    <li>Discord teman <strong>sudah login</strong> di browser, dan dia <strong>belum</strong> anggota server.</li>
+    <li>Situs terbuka; <span class="mono">/api/health</span> menunjukkan <span class="mono">"ok": true</span>.</li>
+    <li>Empat tab siap: Standalone, GitHub, Vercel, Supabase.</li>
+    <li>Full screen, zoom 100%, bookmark bar tersembunyi.</li>
+    <li>Jam terlihat jelas (kartu CLOCK) — dipakai untuk menentukan jam kelas +3 menit.</li>
+  </ul>
+
+  <h3>Kalau ada yang gagal saat rekam</h3>
+  <table>
+    <tr><th style="width:62mm">Gejala</th><th>Penanganan</th></tr>
+    <tr><td>Tombol Join voice belum muncul</td><td>Jam kelas belum tiba. Cek jam di kartu CLOCK; tunggu 1–2 menit lagi.</td></tr>
+    <tr><td>“User belum bergabung ke server Discord”</td><td>Klik ulang tautan <em>Gabung server</em> di Settings, terima undangan, lalu klik Join voice lagi.</td></tr>
+    <tr><td>OAuth gagal / “identity_already_exists”</td><td>Pakai kolom <strong>Discord User ID manual</strong>: Discord → Developer Mode → klik kanan profil → Copy User ID.</td></tr>
+    <tr><td>Daftar partner kosong</td><td>Normal. Jelaskan bahwa data partner berasal dari pengguna nyata.</td></tr>
+  </table>
+
+  <h3>Output yang diserahkan</h3>
+  <table>
+    <tr><th style="width:40mm">Berkas</th><th>Keterangan</th></tr>
+    <tr><td><strong>Video</strong> (.mp4)</td><td>Maksimal 5 menit. Rekam dengan OBS, Bandicam, atau Xbox Game Bar (<span class="mono">Win+G</span>).</td></tr>
+    <tr><td><strong>Naskah</strong> (.pdf)</td><td>Dokumen ini.</td></tr>
+  </table>
+
+  <div class="footer-note">
+    Standalone · UAS Konsep Pemrograman Web · Naskah demo 5 menit · versi demo akun baru, tanpa SQL · disusun oleh Naufal.
+  </div>
+</section>
+
+</body>
+</html>

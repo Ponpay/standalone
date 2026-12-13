@@ -194,6 +194,42 @@ export async function submitReview(
   return { ok: true };
 }
 
+/**
+ * Host memulai kelasnya sekarang: geser tanggal & jam mulai ke saat ini.
+ * Berguna saat semua peserta sudah siap lebih awal, dan membuat alur
+ * "join voice" bisa dicoba tanpa menunggu jadwal terwujud.
+ */
+export async function startClassNow(classId: string): Promise<{ ok: boolean; message?: string }> {
+  const supabase = getSupabase();
+  if (!supabase) return { ok: false, message: 'Supabase belum dikonfigurasi' };
+
+  const userId = await currentProfileId();
+  if (!userId) return { ok: false, message: 'Sesi berakhir, silakan masuk ulang' };
+
+  const { data: hostRow, error: hostError } = await supabase
+    .from('classes')
+    .select('host_id')
+    .eq('id', classId)
+    .single();
+  if (hostError) return { ok: false, message: hostError.message };
+  if ((hostRow as { host_id: string }).host_id !== userId) {
+    return { ok: false, message: 'Hanya host yang bisa memulai kelas' };
+  }
+
+  // Jam dinding lokal (WIB) agar konsisten dengan input pada form.
+  const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const { error } = await supabase
+    .from('classes')
+    .update({ date, time, cycle_started_at: new Date().toISOString() })
+    .eq('id', classId);
+  if (error) return { ok: false, message: error.message };
+  return { ok: true };
+}
+
 export async function restartWeek(classId: string, nextDate: string): Promise<{ ok: boolean; message?: string }> {
   const supabase = getSupabase();
   if (!supabase) return { ok: false, message: 'Supabase belum dikonfigurasi' };

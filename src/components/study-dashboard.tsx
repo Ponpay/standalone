@@ -68,6 +68,7 @@ import {
   leaveClass,
   restartWeek,
   submitReview,
+  startClassNow,
 } from '@/lib/class-service';
 import type {
   CommunityClass,
@@ -1294,6 +1295,7 @@ function ClassCard({
   onDetail,
   onReview,
   onDecline,
+  onStartNow,
   voiceBusy = null,
 }: {
   cls: CommunityClass;
@@ -1305,6 +1307,7 @@ function ClassCard({
   onDetail: (cls: CommunityClass) => void;
   onReview?: (cls: CommunityClass) => void;
   onDecline?: (cls: CommunityClass) => void;
+  onStartNow?: (cls: CommunityClass) => void;
 }) {
   const date = formatSessionDate(cls.date);
   const joined = cls.participants.includes(userName);
@@ -1312,6 +1315,7 @@ function ClassCard({
   const seatsLeft = Math.max(cls.seats - cls.participants.length, 0);
   const full = seatsLeft === 0;
   const state = classJoinState(cls);
+  const isHost = cls.hostId === userName;
   const completed = classIsCompleted(cls);
   const rating = classReviewStats(cls);
   const myReview = findUserReview(cls, userName);
@@ -1443,12 +1447,24 @@ function ClassCard({
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-zinc-100 px-3 py-2.5 text-[13px] font-medium text-zinc-500">
-                      <Clock className="h-4 w-4 shrink-0" />
-                      <span className="truncate whitespace-nowrap">
-                        Starts {date.month} {date.day} · {cls.time}
+                    {isHost && onStartNow ? (
+                      <button
+                        type="button"
+                        onClick={() => onStartNow(cls)}
+                        title="Geser jam mulai ke sekarang"
+                        className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#eafaf0] py-2.5 text-[13px] font-semibold text-[#15803d] transition-colors hover:bg-[#d7f5e3]"
+                      >
+                        <Clock className="h-4 w-4 shrink-0" />
+                        Mulai sekarang
+                      </button>
+                    ) : (
+                      <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-zinc-100 px-3 py-2.5 text-[13px] font-medium text-zinc-500">
+                        <Clock className="h-4 w-4 shrink-0" />
+                        <span className="truncate whitespace-nowrap">
+                          Starts {date.month} {date.day} · {cls.time}
+                        </span>
                       </span>
-                    </span>
+                    )}
                     {declineButton}
                   </div>
                 )
@@ -2343,6 +2359,7 @@ function CoursesView({
   onDetail,
   onReview,
   onDeclineClass,
+  onStartClassNow,
   onBrowseClasses,
   voiceBusy = null,
 }: {
@@ -2352,6 +2369,7 @@ function CoursesView({
   onDetail: (cls: CommunityClass) => void;
   onReview: (cls: CommunityClass) => void;
   onDeclineClass: (cls: CommunityClass) => void;
+  onStartClassNow: (cls: CommunityClass) => void;
   onBrowseClasses: () => void;
   voiceBusy?: string | null;
 }) {
@@ -2380,6 +2398,7 @@ function CoursesView({
           onDetail={onDetail}
           onReview={onReview}
           onDecline={onDeclineClass}
+          onStartNow={onStartClassNow}
         />
       ))}
     </div>
@@ -3602,6 +3621,19 @@ export function StudyDashboard() {
     showToast(`Joined ${cls.topic} class`);
   };
 
+  const handleStartClassNow = (cls: CommunityClass) => {
+    if (!user) return;
+    void startClassNow(cls.id).then((result) => {
+      if (!result.ok) {
+        showToast(`Gagal memulai kelas: ${result.message ?? 'tidak diketahui'}`);
+        return;
+      }
+      showToast('Kelas dimulai — tombol Join voice aktif.');
+      if (classesFromServer) void loadClassesFromServer();
+      else persistClasses(classes.map((item) => (item.id === cls.id ? { ...item, date: new Date().toISOString().slice(0,10), time: new Date().toTimeString().slice(0,5) } : item)));
+    });
+  };
+
   const handleDeclineClass = (cls: CommunityClass) => {
     if (!user) return;
     persistClasses(
@@ -3876,6 +3908,7 @@ export function StudyDashboard() {
               onDetail={setClassDetailTarget}
               onReview={setReviewTarget}
               onDeclineClass={handleDeclineClass}
+          onStartClassNow={handleStartClassNow}
               onBrowseClasses={() => setView('partners')}
             />
           ) : null}
