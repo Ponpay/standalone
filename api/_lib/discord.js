@@ -67,6 +67,12 @@ export async function addTempRole(discordUserId, reason = 'Standalone: akses voi
     }
   );
   if (status === 204) return { ok: true };
+  if (status === 404) {
+    return { ok: false, reason: 'User belum bergabung ke server Discord (atau ID Discord salah)' };
+  }
+  if (status === 403) {
+    return { ok: false, reason: 'Bot tidak punya izin Manage Roles, atau role bot berada di bawah role sementara' };
+  }
   return { ok: false, reason: body?.message ?? `Discord menjawab HTTP ${status}` };
 }
 
