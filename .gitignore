@@ -13,3 +13,7 @@ Thumbs.db
 # artefak uji lokal (jangan pernah commit token)
 _test_*
 _devapi.log
+
+# materi UAS & presentasi: hanya lokal, tidak di-push
+docs/demo/
+docs/UAS-Standalone/
