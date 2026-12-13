@@ -3040,6 +3040,14 @@ function SettingsView({
           <p className="mb-2 text-[11px] text-zinc-400">
             Dibutuhkan agar tombol Join voice bisa membuka akses ke channel Discord-mu.
           </p>
+          <a
+            href={DISCORD_SERVER.inviteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5865F2] hover:underline"
+          >
+            Gabung server {DISCORD_SERVER.name} dulu →
+          </a>
           {user.discordId ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700">
@@ -3517,8 +3525,15 @@ export function StudyDashboard() {
       return;
     }
 
+    // Pengunjung baru: tanpa Discord tertaut, backend akan menolak dengan pesan
+    // teknis. Beri arahan yang bisa langsung ditindaklanjuti.
+    if (!user?.discordId) {
+      showToast('Tautkan akun Discord dulu di Settings → Akun Discord.');
+      return;
+    }
+
     setVoiceBusy(label);
-    const result = await joinVoice(label, user?.discordId ?? '');
+    const result = await joinVoice(label, user.discordId);
     setVoiceBusy(null);
 
     if (result.ok) {
@@ -3527,10 +3542,19 @@ export function StudyDashboard() {
       return;
     }
 
-    // Bot belum siap / akun Discord belum tertaut: buka Discord manual, tapi
-    // katakan terus terang bahwa penguncian belum aktif.
+    const message = result.message ?? 'backend belum siap';
+
+    // Belum menjadi anggota server: undangan wajib dibuka, deep link channel
+    // tidak akan bekerja sebelum user bergabung.
+    if (/belum bergabung|not a member/i.test(message)) {
+      window.open(DISCORD_SERVER.inviteUrl, '_blank', 'noopener,noreferrer');
+      showToast('Kamu belum di server Discord. Gabung dulu lewat tab yang terbuka, lalu klik Join voice lagi.');
+      return;
+    }
+
+    // Kasus lain (bot belum siap dsb): buka Discord manual, katakan terus terang.
     openDiscordApp(label);
-    showToast(`Discord dibuka tanpa penguncian: ${result.message ?? 'backend belum siap'}`);
+    showToast(`Discord dibuka tanpa penguncian: ${message}`);
   };
 
   const handleJoinClass = (cls: CommunityClass) => {
