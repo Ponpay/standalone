@@ -136,7 +136,15 @@ export async function signUpWithPassword(input: {
     },
   });
 
-  if (error) return { ok: false, message: error.message };
+  if (error) {
+    // "Database error saving new user" biasanya berarti handle sudah dipakai
+    // (profiles.handle unik) — bukan masalah email maupun password.
+    const raw = error.message ?? '';
+    const message = raw.includes('Database error saving new user')
+      ? 'Pendaftaran gagal: username itu kemungkinan sudah dipakai. Coba username lain.'
+      : raw;
+    return { ok: false, message };
+  }
 
   // Trigger handle_new_user sudah membuat baris profil dari metadata.
   if (data.user && data.session) {
