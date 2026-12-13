@@ -101,7 +101,7 @@ cp .env.example .env
 # DISCORD_TOKEN=...
 # DISCORD_GUILD_ID=...
 # DISCORD_TEMP_ROLE_ID=...        (role Standalone Voice)
-# DISCORD_CHANNELS={"General Study":"...","Figma Lab":"...","Language Exchange":"..."}
+# DISCORD_CHANNELS={"Lounge":"...","Study Room 1":"...","Study Room 2":"..."}
 ```
 
 7. Tambahkan ke `.env.local` di root:

@@ -22,7 +22,7 @@ const KEY = env.VITE_SUPABASE_ANON_KEY;
 const EMAIL = 'naufal.test.01@gmail.com';
 const PASSWORD = 'Standalone#2026';
 const DISCORD_ID = process.argv[2];
-const CHANNEL = process.argv[3] || 'General Study';
+const CHANNEL = process.argv[3] || 'Lounge';
 
 if (!DISCORD_ID) {
   console.error('pakai: node scripts/setup-web-voice-test.mjs <discordUserId> [channelLabel]');

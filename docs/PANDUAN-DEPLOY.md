@@ -80,7 +80,7 @@ Browser -> Vercel (SPA React)  -> Supabase (Postgres + Auth, RLS)
 | `DISCORD_TOKEN` | secret | token bot (Developer Portal -> Bot) |
 | `DISCORD_GUILD_ID` | config | ID server Discord |
 | `DISCORD_TEMP_ROLE_ID` | config | ID role sementara untuk peserta voice |
-| `DISCORD_CHANNELS` | config | JSON satu baris: `{"General Study":"<id>",...}` |
+| `DISCORD_CHANNELS` | config | JSON satu baris: `{"Lounge":"<id>",...}` |
 | `ACCESS_WINDOW_MINUTES` | config | `120` |
 | `ALLOWED_ORIGINS` | config | domain frontend, dipisah koma |
 | `CLASS_TZ_OFFSET_MINUTES` | config | `420` (WIB). Vercel Functions berjalan di UTC, sedangkan `date`/`time` kelas disimpan sebagai jam lokal — tanpa offset ini jendela akses meleset 7 jam |

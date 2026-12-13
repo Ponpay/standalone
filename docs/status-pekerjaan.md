@@ -134,7 +134,7 @@ cd ../ && node scripts/audit-final.mjs  # 44 PASS, 0 FAIL (jobdesk web)
 | SQL produksi tanpa demo | ✅ | `supabase/setup-produksi.sql`; file demo di `supabase/demo/` |
 | File deploy backend | ✅ | `server/Dockerfile`, `server/.dockerignore`, `docs/PANDUAN-DEPLOY.md` |
 | Backend diuji lokal | ✅ | `/api/health` → `ok:true`, bot Discord tersambung, 3 channel terbaca |
-| Uji build produksi vs backend | ✅ | Modal buka kelas menampilkan tepat 3 channel backend (`General Study`, `Figma Lab`, `Language Exchange`), bukan 6 channel seed |
+| Uji build produksi vs backend | ✅ | Modal buka kelas menampilkan tepat 3 channel backend (`Lounge`, `Study Room 1`, `Study Room 2`), bukan 6 channel seed |
 | Deploy frontend Vercel | ✅ | https://standalone-pi-pied.vercel.app — `/`, `/login` 200; `/app` redirect ke `/login`; login dummy → `Invalid login credentials` (Supabase aktif) |
 | Auto-deploy saat push | ✅ | Deployment `source: git`, branch `naufal/frontend-v2`, commit `4f1707b` — dipicu push ke fork `Ponpay/standalone` |
 | Backend voice (Vercel) | ✅ | `https://standalone-pi-pied.vercel.app/api/health` → `ok:true`, bot `Standalone#8214`, 3 channel |

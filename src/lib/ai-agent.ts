@@ -90,7 +90,7 @@ function styleMatch(cls: CommunityClass, styles: StandaloneLearningStyle[]): Sty
     }
     if (
       style === 'discussion' &&
-      (cls.channel === 'Language Exchange' ||
+      (cls.channel === 'Study Room 2' ||
         cls.channel === 'Design Critique' ||
         (cls.reviews?.length ?? 0) > 0)
     ) {
@@ -282,7 +282,7 @@ export function suggestClassDraft(
     date: toLocalISODate(date),
     time: '19:00',
     mode: 'Online',
-    channel: 'General Study',
+    channel: 'Lounge',
     seats: 8,
     reason: coverage.has(topic)
       ? `${topic} sudah ada kelasnya, tapi slot ini masih longgar.`

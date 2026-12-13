@@ -1431,11 +1431,11 @@ function ClassCard({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onJoinDiscord?.(cls.channel ?? 'General Study')}
+                      onClick={() => onJoinDiscord?.(cls.channel ?? 'Lounge')}
                       className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#5865F2] py-2.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
                     >
                       <Mic className="h-4 w-4" />
-                      {voiceBusy === (cls.channel ?? 'General Study')
+                      {voiceBusy === (cls.channel ?? 'Lounge')
                         ? 'Menghubungkan…'
                         : 'Join voice'}
                     </button>
@@ -3517,7 +3517,7 @@ export function StudyDashboard() {
   };
 
   const openDiscord = async (channel: string) => {
-    const label = channel || 'General Study';
+    const label = channel || 'Lounge';
 
     if (!isVoiceApiConfigured()) {
       openDiscordApp(label);

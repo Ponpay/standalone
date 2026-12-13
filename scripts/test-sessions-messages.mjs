@@ -48,7 +48,7 @@ const sRes = await fetch(`${B}/rest/v1/study_sessions?select=id`, {
     date: today,
     time: '19:00',
     mode: 'Online',
-    location: 'Figma Lab',
+    location: 'Study Room 1',
   }),
 });
 const sBody = await sRes.json();

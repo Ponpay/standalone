@@ -57,7 +57,7 @@ const classRes = await fetch(`${B}/rest/v1/classes?select=id`, {
     date,
     time,
     mode: 'Online',
-    channel: 'General Study',
+    channel: 'Lounge',
     seats: 8,
     note: 'uji messages',
     cycle_started_at: `${date}T00:00:00Z`,

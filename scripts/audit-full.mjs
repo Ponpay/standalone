@@ -76,7 +76,7 @@ const madeClass = await fetch(`${B}/rest/v1/classes?select=id`, {
   headers: { ...A, Prefer: 'return=representation' },
   body: JSON.stringify({
     topic: 'Audit Kelas', host_id: user.id, date: today, time: now,
-    mode: 'Online', channel: 'General Study', seats: 4, note: 'audit',
+    mode: 'Online', channel: 'Lounge', seats: 4, note: 'audit',
     cycle_started_at: `${today}T00:00:00Z`,
   }),
 });
@@ -106,7 +106,7 @@ const sessRes = await fetch(`${B}/rest/v1/study_sessions?select=id`, {
   method: 'POST', headers: { ...A, Prefer: 'return=representation' },
   body: JSON.stringify({
     owner_id: user.id, topic: 'Audit Sesi', date: today, time: '19:00',
-    mode: 'Online', location: 'General Study',
+    mode: 'Online', location: 'Lounge',
   }),
 });
 const sessBody = await sessRes.json();

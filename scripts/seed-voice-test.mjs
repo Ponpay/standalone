@@ -59,7 +59,7 @@ const classRes = await fetch(`${BASE}/rest/v1/classes?select=id`, {
     date: today,
     time: hhmm,
     mode: 'Online',
-    channel: 'Figma Lab',
+    channel: 'Study Room 1',
     seats: 8,
     note: 'kelas untuk uji tombol voice',
     cycle_started_at: `${today}T00:00:00Z`,

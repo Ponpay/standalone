@@ -87,7 +87,7 @@ check('server & channel dipetakan (untuk deep link)', !!health.guildId && Object
 const join = await fetch(`${VOICE}/api/voice/join`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ channelLabel: 'General Study', discordUserId: '1204980662529040386' }),
+  body: JSON.stringify({ channelLabel: 'Lounge', discordUserId: '1204980662529040386' }),
 });
 const joinBody = await join.json();
 check('POST /api/voice/join memberi akses', join.status === 200 && joinBody.ok === true, `HTTP ${join.status}`);
@@ -101,7 +101,7 @@ check('endpoint status user berfungsi', Array.isArray(status.access) && status.a
 const leave = await fetch(`${VOICE}/api/voice/leave`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ channelLabel: 'General Study', discordUserId: '1204980662529040386' }),
+  body: JSON.stringify({ channelLabel: 'Lounge', discordUserId: '1204980662529040386' }),
 });
 const leaveBody = await leave.json();
 check('POST /api/voice/leave mencabut akses', leave.status === 200 && leaveBody.revoked === true);
@@ -125,7 +125,7 @@ const mkClass = await fetch(`${B}/rest/v1/classes?select=id`, {
   method: 'POST', headers: { ...A, Prefer: 'return=representation' },
   body: JSON.stringify({
     topic: 'Audit Final', host_id: me.id, date: today, time: nowHm, mode: 'Online',
-    channel: 'General Study', seats: 4, note: 'audit', cycle_started_at: `${today}T00:00:00Z`,
+    channel: 'Lounge', seats: 4, note: 'audit', cycle_started_at: `${today}T00:00:00Z`,
   }),
 });
 const mkBody = await mkClass.json();
@@ -151,7 +151,7 @@ check('decline kelas', dl.status === 204, `HTTP ${dl.status}`);
 
 const se = await fetch(`${B}/rest/v1/study_sessions?select=id`, {
   method: 'POST', headers: { ...A, Prefer: 'return=representation' },
-  body: JSON.stringify({ owner_id: me.id, topic: 'Audit Sesi', date: today, time: '20:00', mode: 'Online', location: 'General Study' }),
+  body: JSON.stringify({ owner_id: me.id, topic: 'Audit Sesi', date: today, time: '20:00', mode: 'Online', location: 'Lounge' }),
 });
 const seBody = await se.json();
 check('buat sesi belajar', se.status === 201 && Array.isArray(seBody), `HTTP ${se.status}`);
