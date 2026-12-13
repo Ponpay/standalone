@@ -49,6 +49,7 @@ import {
   fetchVoiceStatus,
   isVoiceApiConfigured,
   joinVoice,
+  sweepVoiceAccess,
   type VoiceStatus,
 } from '@/lib/voice-service';
 import { fetchPartners } from '@/lib/partner-service';
@@ -3412,6 +3413,7 @@ export function StudyDashboard() {
         void fetchVoiceStatus().then((info) => {
           if (active) setVoiceInfo(info);
         });
+        void sweepVoiceAccess();
       }
     };
 

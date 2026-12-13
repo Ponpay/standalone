@@ -145,6 +145,17 @@ export async function joinVoice(
   }
 }
 
+// Pencabut akses kedaluwarsa. Di Vercel Hobby cron hanya 1x/hari, jadi ini
+// dipanggil setiap dashboard dibuka supaya role tidak nyangkut.
+export async function sweepVoiceAccess(): Promise<void> {
+  if (!isVoiceApiConfigured()) return;
+  try {
+    await fetch(`${BASE_URL}/api/voice/sweep`, { method: 'GET' });
+  } catch {
+    // Diamkan: ini pekerjaan latar, bukan aksi user.
+  }
+}
+
 export async function leaveVoice(
   channelLabel: string,
   discordUserId: string
