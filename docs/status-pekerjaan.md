@@ -141,6 +141,8 @@ cd ../ && node scripts/audit-final.mjs  # 44 PASS, 0 FAIL (jobdesk web)
 | Auto-cabut role | ✅ | `/api/voice/sweep` → `{"ok":true,"checked":1,"revoked":["1204980662529040386"]}` — role basi benar-benar dicabut |
 | Authz `/api/voice/join` | ✅ | tanpa token → 401; token palsu → 401; Discord belum ditautkan → 403; ID tidak cocok → 403; tanpa kelas aktif → 403; kelas aktif → lolos ke Discord |
 | Daftar akun (uji nyata) | ✅ | signup HTTP 200 + token; trigger `handle_new_user` membuat profil otomatis |
+| Mobile build | ✅ | `npx expo export --platform android` → bundle Hermes 4,9 MB; web export juga sukses |
+| Mobile runtime | ⏳ | Belum diuji di perangkat (butuh Expo Go / HP) |
 | Seed mobile | ✅ | `mobile/src/data/study-seed.ts` dihapus; `npx tsc --noEmit` mobile hijau, eslint 0 warning |
 
 ### Catatan CORS saat uji lokal

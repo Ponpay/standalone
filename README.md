@@ -143,6 +143,30 @@ public/
 └── logo-full.png
 ```
 
+## Mobile (Expo)
+
+```bash
+cd mobile
+npm ci                       # sekali saja
+npx expo start               # scan QR dengan Expo Go (Android/iOS)
+```
+
+Butuh `mobile/.env` (tidak di-commit):
+
+```bash
+EXPO_PUBLIC_SUPABASE_URL=...
+EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+EXPO_PUBLIC_VOICE_API_URL=https://standalone-pi-pied.vercel.app
+```
+
+Verifikasi build tanpa perangkat:
+
+```bash
+npx tsc --noEmit                                  # tipe
+npx eslint src                                    # lint
+npx expo export --platform android --output-dir dist-android   # bundle
+```
+
 ## Avatar
 
 Ilustrasi memakai *Avatar Illustration System* karya **Micah Lanier** (via DiceBear `micah`), lisensi **CC BY 4.0**. Setiap SVG menyimpan metadata atribusi. Aset di-*generate* sekali ke `public/avatars/` — tidak ada panggilan API saat runtime.
