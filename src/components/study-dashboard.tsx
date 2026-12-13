@@ -3369,6 +3369,10 @@ function readAuthCallbackError(): string | null {
 
 }
 
+// Dibaca sekali saat modul dimuat: supabase-js menghapus hash OAuth dari URL
+// begitu klien dibuat, jadi pembacaan harus terjadi lebih dulu.
+const AUTH_CALLBACK_ERROR = readAuthCallbackError();
+
 export function StudyDashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<StandaloneSessionUser | null>(null);
@@ -3423,8 +3427,7 @@ export function StudyDashboard() {
 
       // Supabase menaruh hasil OAuth di URL. Tanpa ini, kegagalan (mis.
       // access_denied) tampak seperti "tidak terjadi apa-apa".
-      const callbackError = readAuthCallbackError();
-      if (callbackError) showToast(callbackError);
+      if (AUTH_CALLBACK_ERROR) showToast(AUTH_CALLBACK_ERROR);
 
       setAuthChecked(true);
 
