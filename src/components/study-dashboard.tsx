@@ -3493,6 +3493,16 @@ export function StudyDashboard() {
     }
   };
 
+  // Kelas bisa berubah di sisi lain (host menekan "Mulai sekarang"), jadi
+  // daftar kelas disegarkan otomatis tanpa perlu refresh manual.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void loadClassesFromServer();
+    }, 20000);
+    return () => clearInterval(timer);
+  }, []);
+
   const showToast = (message: string) => {
     setToast(message);
     window.clearTimeout(toastTimer.current);
