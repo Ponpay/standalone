@@ -139,6 +139,8 @@ cd ../ && node scripts/audit-final.mjs  # 44 PASS, 0 FAIL (jobdesk web)
 | Auto-deploy saat push | ✅ | Deployment `source: git`, branch `naufal/frontend-v2`, commit `4f1707b` — dipicu push ke fork `Ponpay/standalone` |
 | Backend voice (Vercel) | ✅ | `https://standalone-pi-pied.vercel.app/api/health` → `ok:true`, bot `Standalone#8214`, 3 channel |
 | Auto-cabut role | ✅ | `/api/voice/sweep` → `{"ok":true,"checked":1,"revoked":["1204980662529040386"]}` — role basi benar-benar dicabut |
+| Authz `/api/voice/join` | ✅ | tanpa token → 401; token palsu → 401; Discord belum ditautkan → 403; ID tidak cocok → 403; tanpa kelas aktif → 403; kelas aktif → lolos ke Discord |
+| Daftar akun (uji nyata) | ✅ | signup HTTP 200 + token; trigger `handle_new_user` membuat profil otomatis |
 | Seed mobile | ✅ | `mobile/src/data/study-seed.ts` dihapus; `npx tsc --noEmit` mobile hijau, eslint 0 warning |
 
 ### Catatan CORS saat uji lokal

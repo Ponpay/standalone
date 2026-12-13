@@ -11,8 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 
-function loadEnv() {
-  const envPath = path.join(root, 'server', '.env');
+function loadEnvFile(envPath) {
   if (!fs.existsSync(envPath)) return;
   for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
     const trimmed = line.trim();
@@ -31,7 +30,10 @@ function loadEnv() {
   }
 }
 
-loadEnv();
+// server/.env menyediakan DISCORD_*; .env.local menyediakan VITE_SUPABASE_*
+// (di Vercel keduanya ada sekaligus di environment).
+loadEnvFile(path.join(root, 'server', '.env'));
+loadEnvFile(path.join(root, '.env.local'));
 
 const routes = [
   { method: 'GET', pattern: /^\/api\/health$/, file: 'api/health.js' },

@@ -9,7 +9,23 @@
 // Kalau backend atau bot belum siap, fungsi ini mengembalikan pesan yang jelas
 // supaya UI bisa menampilkan alasan, bukan gagal diam-diam.
 
+import { getSupabase } from '@/lib/supabase';
+
 const BASE_URL = (import.meta.env.VITE_VOICE_API_URL as string | undefined)?.trim() ?? '';
+
+// Token Supabase dipakai backend untuk memastikan pemanggil benar-benar user
+// yang punya kelas berjalan (bukan sekadar menebak endpoint).
+async function authHeaders(): Promise<Record<string, string>> {
+  const supabase = getSupabase();
+  if (!supabase) return {};
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
 
 export type VoiceStatus = {
   ok: boolean;
@@ -117,6 +133,7 @@ export async function joinVoice(
       '/api/voice/join',
       {
         method: 'POST',
+        headers: await authHeaders(),
         body: JSON.stringify({ channelLabel, discordUserId }),
       }
     );
@@ -166,7 +183,11 @@ export async function leaveVoice(
   try {
     const { status, body } = await call<{ status: number; body: Record<string, unknown> }>(
       '/api/voice/leave',
-      { method: 'POST', body: JSON.stringify({ channelLabel, discordUserId }) }
+      {
+        method: 'POST',
+        headers: await authHeaders(),
+        body: JSON.stringify({ channelLabel, discordUserId }),
+      }
     );
     if (status === 200) {
       return { ok: true, message: body?.reason ? String(body.reason) : undefined };

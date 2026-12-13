@@ -1,6 +1,12 @@
 import { config, channelIdFor, isConfigured } from '../_lib/env.js';
 import { handlePreflight, readBody, sendJson } from '../_lib/http.js';
 import { addTempRole, botIdentity } from '../_lib/discord.js';
+import { activeClassFor, discordIdFor, isSupabaseConfigured, userFromToken } from '../_lib/supabase.js';
+
+function bearer(req) {
+  const header = req.headers.authorization ?? '';
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
 
 export default async function handler(req, res) {
   if (handlePreflight(req, res)) return;
@@ -27,6 +33,42 @@ export default async function handler(req, res) {
       detail: 'Isi DISCORD_TOKEN, DISCORD_GUILD_ID, DISCORD_TEMP_ROLE_ID di Vercel',
     });
     return;
+  }
+
+  // --- Verifikasi pemanggil: harus user Supabase yang punya kelas sedang berjalan ---
+  if (isSupabaseConfigured()) {
+    const token = bearer(req);
+    const auth = await userFromToken(token);
+    if (!auth.ok) {
+      sendJson(res, 401, { error: 'Harus login untuk membuka akses voice', detail: auth.reason });
+      return;
+    }
+
+    const profile = await discordIdFor(token, auth.user.id);
+    if (!profile.ok) {
+      sendJson(res, 502, { error: 'Gagal membaca profil', detail: profile.reason });
+      return;
+    }
+    if (!profile.discordId) {
+      sendJson(res, 403, {
+        error: 'Akun Discord belum ditautkan ke profil',
+        detail: 'Tautkan Discord di halaman Settings lebih dulu',
+      });
+      return;
+    }
+    if (profile.discordId !== discordUserId) {
+      sendJson(res, 403, {
+        error: 'Discord ID tidak cocok dengan profil',
+        detail: 'Akses voice hanya bisa dibuka untuk akun Discord milik sendiri',
+      });
+      return;
+    }
+
+    const active = await activeClassFor(token, config.accessWindowMinutes);
+    if (!active.ok) {
+      sendJson(res, 403, { error: active.reason });
+      return;
+    }
   }
 
   const identity = await botIdentity();
