@@ -216,8 +216,10 @@ export async function startClassNow(classId: string): Promise<{ ok: boolean; mes
     return { ok: false, message: 'Hanya host yang bisa memulai kelas' };
   }
 
-  // Jam dinding lokal (WIB) agar konsisten dengan input pada form.
-  const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  // Pakai jam lokal browser (getter Date sudah menghasilkan waktu lokal),
+  // JANGAN menambah offset lagi — penambahan 7 jam membuat kelas bergeser
+  // ke masa depan dan tombol Join voice tidak pernah muncul.
+  const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;

@@ -3540,13 +3540,17 @@ export function StudyDashboard() {
       return;
     }
 
-    // Coba aplikasi desktop dulu; kalau tidak terpasang, buka versi web.
-    const appUrl = discordChannelUrl(voiceInfo.guildId, channelId);
+    // Versi web dibuka LANGSUNG di dalam klik (window.open yang ditunda via
+    // setTimeout kehilangan konteks gesture sehingga diblokir popup blocker —
+    // itulah sebabnya Discord sebelumnya tidak pernah terbuka).
     const webUrl = discordWebChannelUrl(voiceInfo.guildId, channelId);
-    window.location.href = appUrl;
-    window.setTimeout(() => {
-      window.open(webUrl, '_blank', 'noopener,noreferrer');
-    }, 700);
+    window.open(webUrl, '_blank', 'noopener,noreferrer');
+    // Link aplikasi desktop tetap dicoba; bila terpasang, Discord terbuka di app.
+    try {
+      window.location.href = discordChannelUrl(voiceInfo.guildId, channelId);
+    } catch {
+      // biarkan tab web yang barusan terbuka
+    }
   };
 
   const openDiscord = async (channel: string) => {
