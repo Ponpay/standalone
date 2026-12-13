@@ -9,3 +9,7 @@ dist/
 *.err
 .DS_Store
 Thumbs.db
+
+# artefak uji lokal (jangan pernah commit token)
+_test_*
+_devapi.log
