@@ -1220,7 +1220,10 @@ function DashboardView({
 /*                                  Partners                                  */
 /* -------------------------------------------------------------------------- */
 
-const CLASS_JOIN_CUTOFF_HOURS = 24;
+// Batas waktu untuk BERGABUNG ke kelas. 0 = boleh bergabung sampai kelas
+// dimulai (bahkan selagi kelas berjalan). Aturan lama mensyaratkan 24 jam;
+// dihapus supaya orang bisa bergabung langsung tanpa menunggu.
+const CLASS_JOIN_CUTOFF_HOURS = 0;
 const CLASS_DURATION_HOURS = 2;
 
 function classStartTime(cls: CommunityClass): number {
@@ -1234,8 +1237,9 @@ function hoursUntilClass(cls: CommunityClass): number {
 function classJoinState(cls: CommunityClass): { open: boolean; label: string } {
   const hours = hoursUntilClass(cls);
   if (Number.isNaN(hours)) return { open: false, label: 'Invalid date' };
-  if (hours < 0) return { open: false, label: 'Class ended' };
+  if (hours < -CLASS_DURATION_HOURS) return { open: false, label: 'Class ended' };
   if (hours < CLASS_JOIN_CUTOFF_HOURS) return { open: false, label: 'Enrollment closed' };
+  if (hours < 0) return { open: true, label: 'Sedang berjalan' };
   return { open: true, label: 'Open for joining' };
 }
 
@@ -1857,7 +1861,7 @@ function OpenClassModal({
       return;
     }
     if (hours < CLASS_JOIN_CUTOFF_HOURS) {
-      setError('Kelas harus dibuka minimal 24 jam sebelum mulai.');
+      setError('Kelas tidak boleh dimulai di masa lalu.');
       return;
     }
     if (mode === 'Online' && !channel) {
